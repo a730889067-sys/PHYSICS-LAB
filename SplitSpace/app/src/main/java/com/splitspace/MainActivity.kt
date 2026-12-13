@@ -87,6 +87,9 @@ class MainActivity : Activity() {
         addButton(splitCard, "افتح التطبيق الأول فقط", Color.rgb(44, 57, 83)) {
             launchSelected(firstSpinner.selectedItem as? LaunchableApp)
         }
+        addButton(splitCard, "جرّب فتح التطبيق الأول كإطار منبثق", Color.rgb(90, 89, 177)) {
+            launchSelectedPopup(firstSpinner.selectedItem as? LaunchableApp)
+        }
 
         val floatingCard = card(content, "الإطار المنبثق", "فقاعة عائمة قابلة للسحب تبقى فوق التطبيقات بعد منح إذن الظهور فوق التطبيقات الأخرى.")
         addButton(floatingCard, "تفعيل الفقاعة العائمة", Color.rgb(28, 157, 127)) {
@@ -261,6 +264,31 @@ class MainActivity : Activity() {
             startActivity(intent)
         } catch (_: Exception) {
             toast("تعذر فتح التطبيق")
+        }
+    }
+
+    private fun launchSelectedPopup(app: LaunchableApp?) {
+        if (app == null) {
+            toast("اختر تطبيقاً أولاً")
+            return
+        }
+        val intent = packageManager.getLaunchIntentForPackage(app.packageName)
+        if (intent == null) {
+            toast("تعذر فتح التطبيق المحدد")
+            return
+        }
+        val screenWidth = resources.displayMetrics.widthPixels
+        val screenHeight = resources.displayMetrics.heightPixels
+        val popupWidth = (screenWidth * 0.84f).toInt()
+        val popupHeight = (screenHeight * 0.68f).toInt()
+        val left = (screenWidth - popupWidth) / 2
+        val top = (screenHeight - popupHeight) / 4
+        val bounds = Rect(left, top, left + popupWidth, top + popupHeight)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+        try {
+            startActivity(intent, ActivityOptions.makeBasic().setLaunchBounds(bounds).toBundle())
+        } catch (_: Exception) {
+            toast("هذا الجهاز لا يدعم فتح التطبيق بإطار منبثق. استخدم ميزة النوافذ في النظام.")
         }
     }
 
